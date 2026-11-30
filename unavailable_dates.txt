@@ -1,0 +1,6 @@
+# Dates registry.in never published a report for.
+# The catch-up run skips these instead of retrying them and failing.
+# One YYYY-MM-DD per line; text after the date is a free-form note.
+# An explicit single-date fetch still tries a listed date.
+
+2026-11-25  # registry.in serves its HTML 404 page (#5)
