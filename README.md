@@ -6,6 +6,8 @@ This repository uses the GitHub Actions workflow defined in `.github/workflows/d
 
 Each run also retries any days from the past week that are still missing (the registry sometimes publishes a report late). If a day can't be fetched, the workflow opens an issue labelled `fetch-failure`, and closes it once a later run recovers that day.
 
+Some days are never published. To stop the workflow retrying such a day for a week, add the date to `unavailable_dates.txt` (one `YYYY-MM-DD` per line, `#` for notes) and close its issue. Catch-up runs skip listed dates; running the workflow by hand with that date still tries to fetch it, and the list entry can be removed if the report turns up later.
+
 ## Data format and source
 
 Domains are organized by date in `YYYY/MM/domains_YYYY-MM-DD.txt` files (files before late April 2026 are named `domains_DD-MM-YYYY.txt`), with one domain per line.

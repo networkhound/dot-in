@@ -13,6 +13,7 @@ import requests
 
 BASE_URL = "https://registry.in/system/files/domain-creates_{date}.pdf"
 TIMEZONE = ZoneInfo("Asia/Kolkata")
+UNAVAILABLE_FILE = Path(__file__).resolve().parent / "unavailable_dates.txt"
 
 
 class FetchError(Exception):
@@ -108,10 +109,37 @@ def process_date(date_obj):
     return reason
 
 
+def load_unavailable_dates():
+    """Dates registry.in never published, listed by hand in UNAVAILABLE_FILE."""
+    if not UNAVAILABLE_FILE.exists():
+        return set()
+
+    dates = set()
+    for lineno, line in enumerate(UNAVAILABLE_FILE.read_text().splitlines(), 1):
+        line = line.split("#", 1)[0].strip()
+        if not line:
+            continue
+        try:
+            dates.add(parse_date(line.split()[0]).date())
+        except ValueError:
+            raise SystemExit(f"{UNAVAILABLE_FILE.name}:{lineno}: bad date {line!r}")
+    return dates
+
+
 def catch_up_dates(days):
     yesterday = datetime.now(TIMEZONE).replace(tzinfo=None) - timedelta(days=1)
     dates = [yesterday - timedelta(days=i) for i in range(days - 1, -1, -1)]
-    return [d for d in dates if not has_data(d)]
+    unavailable = load_unavailable_dates()
+
+    missing = []
+    for d in dates:
+        if has_data(d):
+            continue
+        if d.date() in unavailable:
+            print(f"Skipping {d:%Y-%m-%d}: listed in {UNAVAILABLE_FILE.name}")
+            continue
+        missing.append(d)
+    return missing
 
 
 def write_github_output(succeeded, failures):
